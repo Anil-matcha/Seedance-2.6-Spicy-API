@@ -71,7 +71,7 @@ curl https://api.muapi.ai/api/v1/predictions/REQUEST_ID/result -H "x-api-key: YO
 
 ## Pricing
 
-Billed per second of video, Spicy is priced 15% above the standard [Seedance 2.6](https://muapi.ai/seedance-2.6) tier.
+Billed per second of video, Spicy is priced 15% above the standard [Seedance 2.6](https://muapi.ai/seedance-2.6) list price. The standard tier's 5% discount does not apply to Spicy; the rates below are final.
 
 | Resolution | Without reference video | With reference / source video |
 |---|---|---|
