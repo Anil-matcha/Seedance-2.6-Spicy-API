@@ -14,7 +14,7 @@ BASE_URL = "https://api.muapi.ai/api/v1"
 
 
 class Seedance26SpicyAPI:
-    """Text, image and reference to video with Seedance 2.6 Spicy, the high-intensity tier."""
+    """Text, image, first/last frame, reference, edit and extend with Seedance 2.6 Spicy, the high-intensity tier (relaxed moderation)."""
 
     def __init__(self, api_key=None, base_url=BASE_URL):
         self.api_key = api_key or os.getenv("MUAPI_API_KEY")
@@ -28,22 +28,41 @@ class Seedance26SpicyAPI:
         r.raise_for_status()
         return r.json()
 
-    def text_to_video(self, prompt, resolution="1080p", duration=5, aspect_ratio="16:9", **extra):
+    def text_to_video(self, prompt, resolution="720p", duration=5, aspect_ratio="16:9", **extra):
         payload = {"prompt": prompt, "resolution": resolution, "duration": duration,
                    "aspect_ratio": aspect_ratio, **extra}
         return self._post("seedance-2.6-spicy-text-to-video", payload)
 
-    def image_to_video(self, prompt, image_url, resolution="1080p", duration=5, aspect_ratio="16:9", **extra):
+    def image_to_video(self, prompt, image_url, resolution="720p", duration=5, **extra):
+        # Output follows the image's aspect ratio.
         payload = {"prompt": prompt, "image_url": image_url, "resolution": resolution,
-                   "duration": duration, "aspect_ratio": aspect_ratio, **extra}
+                   "duration": duration, **extra}
         return self._post("seedance-2.6-spicy-image-to-video", payload)
 
+    def first_last_frame(self, prompt, first_frame, last_frame, resolution="720p", duration=5, **extra):
+        payload = {"prompt": prompt, "images_list": [first_frame, last_frame],
+                   "resolution": resolution, "duration": duration, **extra}
+        return self._post("seedance-2.6-spicy-first-last-frame", payload)
+
     def reference_to_video(self, prompt, images_list=None, videos_list=None, audios_list=None,
-                           resolution="1080p", duration=5, aspect_ratio="16:9", **extra):
+                           resolution="720p", duration=5, aspect_ratio="16:9", **extra):
+        # Provide at least one reference. Refer to assets in the prompt as @Image1, @Video1, @Audio1.
         payload = {"prompt": prompt, "images_list": images_list or [], "videos_list": videos_list or [],
                    "audios_list": audios_list or [], "resolution": resolution, "duration": duration,
                    "aspect_ratio": aspect_ratio, **extra}
         return self._post("seedance-2.6-spicy-reference-to-video", payload)
+
+    def video_edit(self, prompt, video_url, images_list=None, audios_list=None, resolution="720p", **extra):
+        # The output keeps the source clip's length, so there is no duration field.
+        payload = {"prompt": prompt, "video_url": video_url, "images_list": images_list or [],
+                   "audios_list": audios_list or [], "resolution": resolution, **extra}
+        return self._post("seedance-2.6-spicy-video-edit", payload)
+
+    def video_extend(self, prompt, video_url, resolution="720p", duration=5, **extra):
+        # `duration` is the length of the new footage (4-30 seconds).
+        payload = {"prompt": prompt, "video_url": video_url, "resolution": resolution,
+                   "duration": duration, **extra}
+        return self._post("seedance-2.6-spicy-video-extend", payload)
 
     def get_result(self, request_id):
         r = requests.get(f"{self.base_url}/predictions/{request_id}/result", headers=self.headers, timeout=60)

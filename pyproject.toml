@@ -4,9 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "seedance-2-6-spicy-api"
-version = "0.1.0"
+version = "0.2.0"
 authors = [{ name = "Anil Matcha" }]
-description = "Python client for the Seedance 2.6 Spicy API on Muapi: text, image and reference to video."
+description = "Python client for the Seedance 2.6 Spicy API on Muapi: text, image, first/last frame, reference, edit and extend video."
 readme = "README.md"
 requires-python = ">=3.7"
 classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License"]
